@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FileConvert - 馬諦斯風格轉檔與 PDF 智慧壓縮工具</title>
+  <meta name="description" content="多功能馬諦斯風格檔案轉檔與 PDF 壓縮工具。支援 WebM 轉 MP4、HEIC/PNG 轉 JPG、PDF 目標尺寸壓縮 (如 5MB 以下維持畫質)，快速下載至桌面。">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Embedded Self-Contained Matisse Design System -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700;800;900&display=swap');
+
+    :root {
+      --matisse-blue: #1446A0;
+      --matisse-red: #EE4266;
+      --matisse-orange: #FF6B35;
+      --matisse-yellow: #FFD166;
+      --matisse-green: #06D6A0;
+      --matisse-green-dark: #049A73;
+      --matisse-paper: #F8F5F0;
+      --matisse-paper-card: #FFFFFF;
+      --matisse-ink: #1D1E2C;
+      --matisse-gray-light: #F0EDE6;
+      --matisse-gray-dark: #4A5568;
+
+      --shadow-flat: 4px 5px 0px var(--matisse-ink);
+      --shadow-flat-hover: 6px 8px 0px var(--matisse-ink);
+      --shadow-flat-active: 2px 2px 0px var(--matisse-ink);
+      --border-cutout: 3px solid var(--matisse-ink);
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans TC', 'Outfit', sans-serif;
+      background-color: var(--matisse-paper);
+      color: var(--matisse-ink);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 5rem;
+      background-image: radial-gradient(var(--matisse-gray-light) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+
+    .app-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Header Section */
+    .header-card {
+      background: var(--matisse-paper-card);
+      border: var(--border-cutout);
+      box-shadow: var(--shadow-flat);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--matisse-yellow);
+      border: 2px solid var(--matisse-ink);
+      padding: 0.35rem 1.25rem;
+      border-radius: var(--radius-full);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--matisse-ink);
+      margin-bottom: 1rem;
+      box-shadow: 2px 2px 0px var(--matisse-ink);
+    }
+
+    .header-title {
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 900;
+      color: var(--matisse-ink);
+      margin-bottom: 0.5rem;
+    }
+    .header-title span.blue { color: var(--matisse-blue); }
+    .header-title span.red { color: var(--matisse-red); }
+    .header-title span.green { color: var(--matisse-green-dark); }
+
+    .header-subtitle {
+      font-size: 1.05rem;
+      color: var(--matisse-gray-dark);
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Navigation Menu (3 Core Options) */
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.85rem 1.5rem;
+      background: var(--matisse-paper-card);
+      border: var(--border-cutout);
+      box-shadow: var(--shadow-flat);
+      border-radius: var(--radius-md);
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--matisse-ink);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      user-select: none;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-flat-hover);
+    }
+    .tab-btn:active {
+      transform: translateY(2px);
+      box-shadow: var(--shadow-flat-active);
+    }
+
+    .tab-btn.active {
+      background: var(--matisse-green-dark);
+      color: #FFFFFF;
+    }
+    .tab-btn[data-tab="image"].active { background: var(--matisse-red); }
+    .tab-btn[data-tab="video"].active { background: var(--matisse-blue); }
+
+    /* Interactive Tool Panels */
+    .tool-card {
+      background: var(--matisse-paper-card);
+      border: var(--border-cutout);
+      box-shadow: var(--shadow-flat);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      display: none;
+    }
+
+    .tool-card.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 2px dashed var(--matisse-gray-light);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--matisse-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 2px 3px 0px var(--matisse-ink);
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .card-icon-box.pdf { background: var(--matisse-green); color: var(--matisse-ink); }
+    .card-icon-box.image { background: var(--matisse-red); color: #FFF; }
+    .card-icon-box.video { background: var(--matisse-blue); color: #FFF; }
+
+    .card-title { font-size: 1.5rem; font-weight: 800; }
+    .card-desc { font-size: 0.95rem; color: var(--matisse-gray-dark); }
+
+    /* Dropzone Upload Box */
+    .dropzone {
+      border: 3px dashed var(--matisse-ink);
+      background: var(--matisse-paper);
+      border-radius: var(--radius-md);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 1.5rem;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      background: #FFFFFF;
+      border-color: var(--matisse-blue);
+      transform: scale(1.01);
+      box-shadow: var(--shadow-flat);
+    }
+
+    .dropzone-icon-wrapper {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 1rem auto;
+      background: var(--matisse-yellow);
+      border: 2px solid var(--matisse-ink);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-flat);
+    }
+
+    .dropzone-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.35rem; }
+    .dropzone-subtitle { font-size: 0.9rem; color: var(--matisse-gray-dark); }
+    .file-input-hidden { display: none; }
+
+    /* Preset & Input Control Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      background: var(--matisse-gray-light);
+      border: 2px solid var(--matisse-ink);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .option-group { display: flex; flex-direction: column; gap: 0.5rem; }
+    .option-label { font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; }
+    .option-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--matisse-ink);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 2px 2px 0px var(--matisse-ink);
+    }
+
+    .preset-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.25rem; }
+    .preset-btn {
+      padding: 0.4rem 0.85rem;
+      border: 2px solid var(--matisse-ink);
+      border-radius: var(--radius-full);
+      background: #FFF;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 2px 2px 0px var(--matisse-ink);
+    }
+    .preset-btn:hover, .preset-btn.active {
+      background: var(--matisse-green);
+      color: var(--matisse-ink);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border: 2px solid var(--matisse-ink);
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-flat);
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: var(--shadow-flat-hover); }
+    .btn:active { transform: translateY(2px); box-shadow: var(--shadow-flat-active); }
+    .btn-primary { background: var(--matisse-blue); color: #FFF; }
+    .btn-secondary { background: var(--matisse-yellow); color: var(--matisse-ink); }
+    .btn-green { background: var(--matisse-green); color: var(--matisse-ink); }
+    .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.85rem; }
+
+    /* Toast Container */
+    .toast-container {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .toast {
+      background: #FFF;
+      border: var(--border-cutout);
+      box-shadow: var(--shadow-flat);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .toast.success { border-left: 8px solid var(--matisse-green); }
+    .toast.error { border-left: 8px solid var(--matisse-red); }
+
+    /* SVG Protection */
+    svg { max-width: 100%; height: auto; }
+  </style>
+
+  <!-- External Libraries (CDN) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Main Application Container -->
+  <main class="app-container">
+
+    <!-- Header Section (Matisse Cut-out Aesthetic) -->
+    <header class="header-card">
+      <div class="header-badge">
+        <i data-lucide="palette" style="width: 18px; height: 18px;"></i>
+        <span>Henri Matisse Cut-Out Style</span>
+      </div>
+
+      <h1 class="header-title">
+        <span class="blue">File</span><span class="red">Convert</span> <span class="green">轉檔與壓縮中心</span>
+      </h1>
+      
+      <p class="header-subtitle">
+        極速處理 <strong>PDF 智慧目標大小壓縮</strong>（如 5MB 以下維持畫質）、<strong>HEIC / PNG 轉 JPG</strong> 與 <strong>WebM 轉 MP4</strong>。支援一鍵快速下載至電腦桌面！
+      </p>
+    </header>
+
+    <!-- RWD Navigation Tabs (三大核心功能選單) -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="pdf">
+        <i data-lucide="file-text" class="tab-icon"></i>
+        <span>1. PDF 智慧目標壓縮</span>
+      </button>
+
+      <button class="tab-btn" data-tab="image">
+        <i data-lucide="image" class="tab-icon"></i>
+        <span>2. HEIC / PNG 轉 JPG</span>
+      </button>
+
+      <button class="tab-btn" data-tab="video">
+        <i data-lucide="video" class="tab-icon"></i>
+        <span>3. WebM 轉 MP4 視訊</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: PDF COMPRESSOR ==================== -->
+    <section id="panel-pdf" class="tool-card active">
+      <div class="card-header-bar">
+        <div class="card-icon-box pdf">📄</div>
+        <div>
+          <h2 class="card-title">PDF 智慧目標大小壓縮</h2>
+          <p class="card-desc">請選擇期望壓到的目標檔案大小 (例如 5MB 以下)，系統自動演算最佳畫質與解析度。</p>
+        </div>
+      </div>
+
+      <!-- Compression Options -->
+      <div class="options-grid">
+        <div class="option-group">
+          <label class="option-label">
+            <i data-lucide="target" style="width: 18px; color: var(--matisse-green-dark);"></i>
+            <span>目標檔案大小上限 (MB)：</span>
+          </label>
+          <input type="number" id="pdf-target-size" class="option-input" value="5" min="0.5" max="100" step="0.5">
+          <div class="preset-buttons">
+            <button class="preset-btn active" data-pdf-size="5">5 MB (常用)</button>
+            <button class="preset-btn" data-pdf-size="2">2 MB</button>
+            <button class="preset-btn" data-pdf-size="1">1 MB</button>
+            <button class="preset-btn" data-pdf-size="10">10 MB</button>
+          </div>
+        </div>
+        <div class="option-group" style="justify-content: center;">
+          <div style="font-size: 0.85rem; color: var(--matisse-gray-dark); background: #FFF; border: 2px solid var(--matisse-ink); padding: 0.75rem; border-radius: 8px;">
+            <strong style="color: var(--matisse-ink);">✨ 畫質保護說明：</strong> 若原檔已低於目標 Size，系統將保留 100% 原始品質；若超過則採用二元 High-DPI 演算法，文字圖片依然清晰！
+          </div>
+        </div>
+      </div>
+
+      <!-- Dropzone -->
+      <div id="dropzone-pdf" class="dropzone">
+        <input type="file" id="input-pdf" class="file-input-hidden" accept=".pdf" multiple>
+        <div class="dropzone-icon-wrapper">
+          <i data-lucide="upload-cloud" style="width: 32px; height: 32px; color: var(--matisse-ink);"></i>
+        </div>
+        <h3 class="dropzone-title">點擊選擇或拖放 PDF 檔案至此</h3>
+        <p class="dropzone-subtitle">支援單檔或多檔批次壓縮 (PDF)</p>
+      </div>
+
+      <!-- PDF File Queue / Results -->
+      <div id="queue-pdf" class="file-list"></div>
+    </section>
+
+    <!-- ==================== TAB 2: IMAGE CONVERTER ==================== -->
+    <section id="panel-image" class="tool-card">
+      <div class="card-header-bar">
+        <div class="card-icon-box image">🖼️</div>
+        <div>
+          <h2 class="card-title">HEIC / PNG 轉 JPG</h2>
+          <p class="card-desc">將 iPhone HEIC 照片或 PNG 圖片轉為高畫質 JPG，智慧補全透明通道背景。</p>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="options-grid">
+        <div class="option-group">
+          <label class="option-label">
+            <i data-lucide="sliders" style="width: 18px; color: var(--matisse-red);"></i>
+            <span>輸出 JPG 品質：<span id="jpg-quality-val">90%</span></span>
+          </label>
+          <input type="range" id="jpg-quality-range" min="50" max="100" value="90" style="width: 100%; accent-color: var(--matisse-red); cursor: pointer;">
+          <div class="preset-buttons">
+            <button class="preset-btn active" data-quality="90">90% 高畫質</button>
+            <button class="preset-btn" data-quality="80">80% 標準</button>
+            <button class="preset-btn" data-quality="100">100% 無失真</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dropzone -->
+      <div id="dropzone-image" class="dropzone">
+        <input type="file" id="input-image" class="file-input-hidden" accept=".heic,.heif,.png,.jpg,.jpeg" multiple>
+        <div class="dropzone-icon-wrapper" style="background: var(--matisse-red); color: #FFF;">
+          <i data-lucide="image-plus" style="width: 32px; height: 32px;"></i>
+        </div>
+        <h3 class="dropzone-title">點擊選擇或拖放 HEIC / PNG 圖片至此</h3>
+        <p class="dropzone-subtitle">支援批次選擇多張照片</p>
+      </div>
+
+      <!-- Queue -->
+      <div id="queue-image" class="file-list"></div>
+    </section>
+
+    <!-- ==================== TAB 3: VIDEO CONVERTER ==================== -->
+    <section id="panel-video" class="tool-card">
+      <div class="card-header-bar">
+        <div class="card-icon-box video">🎬</div>
+        <div>
+          <h2 class="card-title">WebM 轉 MP4</h2>
+          <p class="card-desc">完全在您的瀏覽器端進行轉碼，隱私無虞，轉出相容性極高之 H.264 MP4 影片。</p>
+        </div>
+      </div>
+
+      <!-- Dropzone -->
+      <div id="dropzone-video" class="dropzone">
+        <input type="file" id="input-video" class="file-input-hidden" accept=".webm" multiple>
+        <div class="dropzone-icon-wrapper" style="background: var(--matisse-blue); color: #FFF;">
+          <i data-lucide="video" style="width: 32px; height: 32px;"></i>
+        </div>
+        <h3 class="dropzone-title">點擊選擇或拖放 WebM 影片至此</h3>
+        <p class="dropzone-subtitle">支援 .webm 檔案轉碼成相容之 MP4</p>
+      </div>
+
+      <!-- Queue -->
+      <div id="queue-video" class="file-list"></div>
+    </section>
+
+  </main>
+
+  <!-- Global Action Bar (Floating Batch Operations) -->
+  <div id="global-action-bar" class="global-action-bar" style="display: none;">
+    <span class="bar-text">已完成 <span id="completed-count">0</span> 個轉換項目</span>
+    <div style="display: flex; gap: 0.75rem;">
+      <button id="btn-download-all-zip" class="btn btn-secondary btn-sm">
+        <i data-lucide="archive"></i>
+        <span>一鍵打包 ZIP 下載到桌面</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/matisse-art.js"></script>
+  <script src="js/image-converter.js"></script>
+  <script src="js/pdf-compressor.js"></script>
+  <script src="js/video-converter.js"></script>
+  <script src="js/zip-export.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    // Initialize Lucide icons safely
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

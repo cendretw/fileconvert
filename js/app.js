@@ -1,6 +1,6 @@
 /**
  * FileConvert Application Main Controller
- * 核心介面互動、頁籤管理、佇列渲染與任務調度 (簡化版：極速本機處理與一鍵下載)
+ * 核心介面互動、頁籤管理、佇列渲染與任務調度 (支援多國語言 i18n 繁中/英/日)
  */
 
 class FileConvertApp {
@@ -15,6 +15,11 @@ class FileConvertApp {
     this.bindDropzones();
     this.bindBatchActions();
     this.refreshLucideIcons();
+
+    // Listen for language changes to update dynamic UI text
+    window.addEventListener('languageChanged', () => {
+      this.updateDynamicText();
+    });
   }
 
   refreshLucideIcons() {
@@ -141,7 +146,7 @@ class FileConvertApp {
     const pdfFiles = files.filter(f => f.name.toLowerCase().endsWith('.pdf'));
 
     if (pdfFiles.length === 0) {
-      this.showToast('請選擇 .pdf 格式檔案！', 'error');
+      this.showToast(window.i18n.t('toastSelectPdf'), 'error');
       return;
     }
 
@@ -153,7 +158,7 @@ class FileConvertApp {
       const cardHtml = this.createFileCardHtml(cardId, file.name, this.formatBytes(file.size), 'PDF');
       queue.insertAdjacentHTML('afterbegin', cardHtml);
 
-      this.updateStatus(cardId, '準備中...', 5);
+      this.updateStatus(cardId, window.i18n.t('statusPreparing'), 5);
 
       try {
         const result = await PdfCompressor.compressToTargetSize(file, targetMB, (percent, msg) => {
@@ -162,11 +167,11 @@ class FileConvertApp {
 
         this.markCardComplete(cardId, result);
         this.registerCompletedItem(result);
-        this.showToast(`PDF 智慧壓縮成功：${result.fileName}`, 'success');
+        this.showToast(window.i18n.t('toastPdfSuccess', { name: result.fileName }), 'success');
       } catch (err) {
         console.error(err);
-        this.markCardError(cardId, err.message || 'PDF 壓縮失敗');
-        this.showToast(`壓縮失敗: ${file.name}`, 'error');
+        this.markCardError(cardId, err.message || window.i18n.t('toastFailed', { name: file.name }));
+        this.showToast(window.i18n.t('toastFailed', { name: file.name }), 'error');
       }
     }
   }
@@ -182,7 +187,7 @@ class FileConvertApp {
     });
 
     if (validFiles.length === 0) {
-      this.showToast('請選擇 HEIC 或 PNG 圖片檔案！', 'error');
+      this.showToast(window.i18n.t('toastSelectImg'), 'error');
       return;
     }
 
@@ -195,7 +200,7 @@ class FileConvertApp {
       const cardHtml = this.createFileCardHtml(cardId, file.name, this.formatBytes(file.size), ext);
       queue.insertAdjacentHTML('afterbegin', cardHtml);
 
-      this.updateStatus(cardId, '開始轉換圖片...', 10);
+      this.updateStatus(cardId, window.i18n.t('statusConvertingImg'), 10);
 
       try {
         const result = await ImageConverter.convertToJpg(file, qualityVal, (percent, msg) => {
@@ -204,11 +209,11 @@ class FileConvertApp {
 
         this.markCardComplete(cardId, result);
         this.registerCompletedItem(result);
-        this.showToast(`圖片成功轉為 JPG：${result.fileName}`, 'success');
+        this.showToast(window.i18n.t('toastImgSuccess', { name: result.fileName }), 'success');
       } catch (err) {
         console.error(err);
-        this.markCardError(cardId, err.message || '圖片轉檔失敗');
-        this.showToast(`轉檔失敗: ${file.name}`, 'error');
+        this.markCardError(cardId, err.message || window.i18n.t('toastFailed', { name: file.name }));
+        this.showToast(window.i18n.t('toastFailed', { name: file.name }), 'error');
       }
     }
   }
@@ -220,7 +225,7 @@ class FileConvertApp {
     const videoFiles = files.filter(f => f.name.toLowerCase().endsWith('.webm'));
 
     if (videoFiles.length === 0) {
-      this.showToast('請選擇 .webm 影音檔案！', 'error');
+      this.showToast(window.i18n.t('toastSelectVid'), 'error');
       return;
     }
 
@@ -231,7 +236,7 @@ class FileConvertApp {
       const cardHtml = this.createFileCardHtml(cardId, file.name, this.formatBytes(file.size), 'WEBM');
       queue.insertAdjacentHTML('afterbegin', cardHtml);
 
-      this.updateStatus(cardId, '初始化影片解碼器...', 10);
+      this.updateStatus(cardId, window.i18n.t('statusInitVideo'), 10);
 
       try {
         const result = await VideoConverter.convertWebmToMp4(file, (percent, msg) => {
@@ -240,11 +245,11 @@ class FileConvertApp {
 
         this.markCardComplete(cardId, result);
         this.registerCompletedItem(result);
-        this.showToast(`WebM 成功轉碼為 MP4：${result.fileName}`, 'success');
+        this.showToast(window.i18n.t('toastVidSuccess', { name: result.fileName }), 'success');
       } catch (err) {
         console.error(err);
-        this.markCardError(cardId, err.message || '視訊轉碼失敗');
-        this.showToast(`轉碼失敗: ${file.name}`, 'error');
+        this.markCardError(cardId, err.message || window.i18n.t('toastFailed', { name: file.name }));
+        this.showToast(window.i18n.t('toastFailed', { name: file.name }), 'error');
       }
     }
   }
@@ -253,6 +258,9 @@ class FileConvertApp {
      Card UI Rendering Helpers
      ========================================================================== */
   createFileCardHtml(id, fileName, originalSizeStr, tagType) {
+    const origLabel = window.i18n ? window.i18n.t('originalSize') : '原檔';
+    const statusText = window.i18n ? window.i18n.t('statusProcessing') : '處理中...';
+
     return `
       <div id="${id}" class="file-item-card">
         <div class="file-info">
@@ -260,8 +268,8 @@ class FileConvertApp {
           <div class="file-details">
             <div class="file-name">${fileName}</div>
             <div class="file-size-meta">
-              <span class="size-tag">原檔: ${originalSizeStr}</span>
-              <span class="status-badge" style="color: var(--matisse-blue); font-weight: 700;">處理中...</span>
+              <span class="size-tag">${origLabel}: ${originalSizeStr}</span>
+              <span class="status-badge" style="color: var(--matisse-blue); font-weight: 700;">${statusText}</span>
             </div>
             <div class="progress-container">
               <div class="progress-bar" style="width: 0%;"></div>
@@ -296,13 +304,17 @@ class FileConvertApp {
     const originalSizeStr = this.formatBytes(result.originalSize);
     const newSizeStr = this.formatBytes(result.newSize);
     const savedRatioStr = result.compressedRatio || (result.newSize < result.originalSize ? 
-      `-${(((result.originalSize - result.newSize) / result.originalSize)*100).toFixed(1)}%` : '完成');
+      `-${(((result.originalSize - result.newSize) / result.originalSize)*100).toFixed(1)}%` : 'OK');
+
+    const origLabel = window.i18n.t('originalSize');
+    const convLabel = window.i18n.t('convertedSize');
+    const downloadLabel = window.i18n.t('btnDownload');
 
     const meta = card.querySelector('.file-size-meta');
     meta.innerHTML = `
-      <span class="size-tag">原檔: ${originalSizeStr}</span>
+      <span class="size-tag">${origLabel}: ${originalSizeStr}</span>
       <i data-lucide="arrow-right" style="width: 14px;"></i>
-      <span class="size-tag compressed">轉換後: ${newSizeStr} (${savedRatioStr})</span>
+      <span class="size-tag compressed">${convLabel}: ${newSizeStr} (${savedRatioStr})</span>
     `;
 
     const progressContainer = card.querySelector('.progress-container');
@@ -316,9 +328,9 @@ class FileConvertApp {
     const objectUrl = result.objectUrl || URL.createObjectURL(result.blob);
 
     actionArea.innerHTML = `
-      <a href="${objectUrl}" download="${result.fileName}" class="btn btn-secondary btn-sm" title="下載檔案至電腦桌面">
+      <a href="${objectUrl}" download="${result.fileName}" class="btn btn-secondary btn-sm">
         <i data-lucide="download"></i>
-        <span>快速下載</span>
+        <span>${downloadLabel}</span>
       </a>
     `;
 
@@ -331,7 +343,7 @@ class FileConvertApp {
 
     card.style.borderColor = 'var(--matisse-red)';
     const meta = card.querySelector('.file-size-meta');
-    meta.innerHTML = `<span style="color: var(--matisse-red); font-weight: 800;">❌ 錯誤：${errorMsg}</span>`;
+    meta.innerHTML = `<span style="color: var(--matisse-red); font-weight: 800;">❌ ${errorMsg}</span>`;
 
     const progressContainer = card.querySelector('.progress-container');
     const progressText = card.querySelector('.progress-text');
@@ -341,9 +353,15 @@ class FileConvertApp {
 
   registerCompletedItem(item) {
     this.completedItems.push(item);
+    this.updateDynamicText();
+  }
+
+  updateDynamicText() {
     const bar = document.getElementById('global-action-bar');
-    const countEl = document.getElementById('completed-count');
-    if (countEl) countEl.textContent = this.completedItems.length;
+    const countEl = document.getElementById('completed-count-text');
+    if (countEl) {
+      countEl.textContent = window.i18n.t('batchCompleted', { count: this.completedItems.length });
+    }
     if (bar && this.completedItems.length > 0) {
       bar.style.display = 'flex';
     }
@@ -362,9 +380,9 @@ class FileConvertApp {
           await ZipExport.exportBatchZip(this.completedItems, 'FileConvert_Batch.zip', (p, msg) => {
             this.showToast(msg, 'info');
           });
-          this.showToast('打包下載成功完成！', 'success');
+          this.showToast(window.i18n.t('toastZipSuccess'), 'success');
         } catch (err) {
-          this.showToast(`ZIP 打包失敗: ${err.message}`, 'error');
+          this.showToast(`ZIP Error: ${err.message}`, 'error');
         }
       });
     }

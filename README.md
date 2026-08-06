@@ -1,12 +1,12 @@
-# FileConvert & QR Hub 🎨
+# FileConvert 🎨
 
-> **Daphne Lin × Antigravity × Claude Code 協作開發**
+> **Daphne Lin × Antigravity 協作開發**
 
-**FileConvert & QR Hub** 是一個專為多端載具（手機、平板、筆電、桌機）打造的現代極速 Web 轉檔、PDF 智慧壓縮與客製 QR Code 產生器應用程式。
+**FileConvert** 是一個專為多端載具（手機、平板、筆電、桌機）打造的現代極速 Web 轉檔與 PDF 智慧壓縮應用程式。採用 Henri Matisse 馬諦斯剪紙色彩藝術風格，支援繁體中文與 English 雙語切換。
 
 ---
 
-## 🌟 四大核心功能
+## 🌟 三大核心功能
 
 ### 1. 📄 PDF 智慧目標大小壓縮（< 5MB 且維持高畫質）
 - **目標尺寸限制**：可自由選擇或輸入目標上限（預設 **5 MB 以下**，亦提供 2 MB、1 MB、10 MB 預設按鈕）。
@@ -15,15 +15,10 @@
 ### 2. 🖼️ HEIC / PNG 轉 JPG 圖片轉檔
 - **HEIC 轉換**：支援 Apple iPhone 產出的 `.heic` 照片解碼與高畫質轉換。
 - **PNG 轉換**：智慧去透明背景通道，自動補全純白質感背景。
-- **品質調控**：提供 70% ~ 100% 畫質滑桿與預設按鈕。
+- **品質調控**：提供 80% ~ 100% 畫質預設與滑桿。
 
 ### 3. 🎬 WebM 轉 MP4 視訊轉換
 - 完全在**瀏覽器端 (Client-side)** 進行視訊解碼與轉碼，隱私 100% 保障，輸出標準 H.264 MP4 格式。
-
-### 4. 📱 客製 QR Code 產生器 (自帶 Logo / 中心文字)
-- **三種中心模式**：支援「無」、「Logo 圖片」與「中心文字（如：掃我）」。
-- **自動記憶 Logo**：上傳的 Logo 會自動儲存在瀏覽器中，下次開啟免重新上傳。
-- **高容錯掃描相容 (Level H)**：自動帶有白色圓角保護框，確保 Logo/文字絕對不干擾手機掃描。
 
 ---
 
@@ -33,4 +28,4 @@
 ---
 
 ## 🤝 團隊開發誌 (Credits)
-本專案由 **Daphne Lin × Antigravity × Claude Code** 聯合協作設計與開發。
+本專案由 **Daphne Lin × Antigravity** 聯合協作設計與開發。

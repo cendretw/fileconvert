@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FileConvert & QR Hub - 多功能轉檔、PDF壓縮與 QR Code 工具</title>
-  <meta name="description" content="多功能馬諦斯風格檔案轉檔、PDF 壓縮與 QR Code 產生器。支援 繁體中文 與 English 雙語界面。Daphne Lin × Antigravity × Claude Code 協作開發。">
+  <title>FileConvert - 馬諦斯風格轉檔與 PDF 智慧壓縮工具</title>
+  <meta name="description" content="多功能馬諦斯風格檔案轉檔與 PDF 壓縮工具。支援 繁體中文 與 English 雙語界面。Daphne Lin × Antigravity 協作開發。">
   
   <!-- CSS Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- Embedded Self-Contained Matisse & Chalkboard Design System -->
+  <!-- Embedded Self-Contained Matisse Design System -->
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700;800;900&display=swap');
 
@@ -127,11 +127,11 @@
     .header-subtitle {
       font-size: 1.05rem;
       color: var(--matisse-gray-dark);
-      max-width: 760px;
+      max-width: 720px;
       margin: 0 auto;
     }
 
-    /* Navigation Menu (4 Core Options) */
+    /* Navigation Menu (3 Core Options) */
     .nav-tabs {
       display: flex;
       justify-content: center;
@@ -173,7 +173,6 @@
     }
     .tab-btn[data-tab="image"].active { background: var(--matisse-red); }
     .tab-btn[data-tab="video"].active { background: var(--matisse-blue); }
-    .tab-btn[data-tab="qr"].active { background: var(--matisse-orange); }
 
     /* Interactive Tool Panels */
     .tool-card {
@@ -220,7 +219,6 @@
     .card-icon-box.pdf { background: var(--matisse-green); color: var(--matisse-ink); }
     .card-icon-box.image { background: var(--matisse-red); color: #FFF; }
     .card-icon-box.video { background: var(--matisse-blue); color: #FFF; }
-    .card-icon-box.qr { background: var(--matisse-yellow); color: var(--matisse-ink); }
 
     .card-title { font-size: 1.5rem; font-weight: 800; }
     .card-desc { font-size: 0.95rem; color: var(--matisse-gray-dark); }
@@ -283,7 +281,6 @@
       font-size: 1rem;
       font-weight: 700;
       box-shadow: 2px 2px 0px var(--matisse-ink);
-      background: #FFF;
     }
 
     .preset-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.25rem; }
@@ -300,132 +297,6 @@
     .preset-btn:hover, .preset-btn.active {
       background: var(--matisse-green);
       color: var(--matisse-ink);
-    }
-
-    /* QR Code Card Form Specific Styling */
-    .field { margin-bottom: 18px; }
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--matisse-gray-dark);
-      margin-bottom: 6px;
-    }
-
-    .mode-row { display: flex; gap: 16px; margin-top: 4px; }
-    .mode-opt {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--matisse-ink);
-      cursor: pointer;
-    }
-
-    .logo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .logo-thumb {
-      width: 44px; height: 44px;
-      border-radius: 6px;
-      border: 2px solid var(--matisse-ink);
-      background: #fff repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 0 0/10px 10px;
-      object-fit: contain;
-      display: none;
-      flex-shrink: 0;
-      box-shadow: 2px 2px 0px var(--matisse-ink);
-    }
-
-    .file-btn {
-      font-size: 13px;
-      font-weight: 800;
-      padding: 8px 14px;
-      background: #fff;
-      border: 2px solid var(--matisse-ink);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      color: var(--matisse-ink);
-      box-shadow: 2px 2px 0px var(--matisse-ink);
-      transition: all 0.2s ease;
-    }
-    .file-btn:hover { background: var(--matisse-yellow); }
-
-    .clear-logo {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--matisse-red);
-      text-decoration: underline;
-      cursor: pointer;
-      background: none;
-      border: none;
-      padding: 0;
-      display: none;
-    }
-
-    .go-btn {
-      width: 100%;
-      padding: 12px;
-      margin-top: 8px;
-      background: var(--matisse-red);
-      color: #fff;
-      border: 2px solid var(--matisse-ink);
-      border-radius: var(--radius-md);
-      font-size: 1.05rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: var(--shadow-flat);
-      transition: all 0.2s ease;
-    }
-    .go-btn:hover { background: #D03554; transform: translateY(-2px); box-shadow: var(--shadow-flat-hover); }
-
-    .stage {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 2px dashed var(--matisse-gray-light);
-      display: none;
-      text-align: center;
-    }
-
-    #qrbox {
-      display: inline-block;
-      padding: 14px;
-      background: #fff;
-      border-radius: var(--radius-md);
-      border: 2px solid var(--matisse-ink);
-      box-shadow: var(--shadow-flat);
-    }
-    #qrbox canvas { display: block; }
-
-    .dl-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 14px;
-      padding: 10px 22px;
-      background: var(--matisse-ink);
-      color: #FFFFFF;
-      border-radius: var(--radius-md);
-      font-size: 0.95rem;
-      font-weight: 800;
-      text-decoration: none;
-      box-shadow: var(--shadow-flat);
-      transition: all 0.2s ease;
-    }
-    .dl-btn:hover { background: #000; transform: translateY(-2px); box-shadow: var(--shadow-flat-hover); }
-
-    .hint-text {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--matisse-gray-dark);
-      margin-top: 10px;
-    }
-    .err-text {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--matisse-red);
-      margin-top: 6px;
-      display: none;
     }
 
     /* Buttons */
@@ -492,7 +363,6 @@
 
   <!-- External Libraries (CDN) -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js"></script>
@@ -516,19 +386,19 @@
 
       <div class="header-badge">
         <i data-lucide="sparkles" style="width: 18px; height: 18px;"></i>
-        <span data-i18n="badgeStyle">Henri Matisse Style × Daphne Lin × Antigravity × Claude Code</span>
+        <span data-i18n="badgeStyle">Henri Matisse Style × Daphne Lin × Antigravity</span>
       </div>
 
       <h1 class="header-title">
-        <span class="blue">FileConvert</span> <span class="red">&</span> <span class="green">QR Hub</span>
+        <span class="blue">File</span><span class="red">Convert</span> <span class="green" data-i18n="titleMain">轉檔與壓縮中心</span>
       </h1>
       
       <p class="header-subtitle" data-i18n="headerDesc">
-        極速處理 <strong>PDF 智慧目標大小壓縮</strong>（如 5MB 以下維持畫質）、<strong>HEIC / PNG 轉 JPG</strong>、<strong>WebM 轉 MP4</strong> 與 <strong>自帶 Logo 的客製 QR Code 產生器</strong>。支援一鍵快速下載！
+        極速處理 <strong>PDF 智慧目標大小壓縮</strong>（如 5MB 以下維持畫質）、<strong>HEIC / PNG 轉 JPG</strong> 與 <strong>WebM 轉 MP4</strong>。支援一鍵快速下載至電腦桌面！
       </p>
     </header>
 
-    <!-- RWD Navigation Tabs (四大核心功能選單) -->
+    <!-- RWD Navigation Tabs (三大核心功能選單) -->
     <nav class="nav-tabs">
       <button class="tab-btn active" data-tab="pdf">
         <i data-lucide="file-text" class="tab-icon"></i>
@@ -543,11 +413,6 @@
       <button class="tab-btn" data-tab="video">
         <i data-lucide="video" class="tab-icon"></i>
         <span data-i18n="tabVideo">3. WebM 轉 MP4 視訊</span>
-      </button>
-
-      <button class="tab-btn" data-tab="qr">
-        <i data-lucide="qr-code" class="tab-icon"></i>
-        <span data-i18n="tabQr">4. QR Code 產生器</span>
       </button>
     </nav>
 
@@ -661,60 +526,9 @@
       <div id="queue-video" class="file-list"></div>
     </section>
 
-    <!-- ==================== TAB 4: QR CODE GENERATOR ==================== -->
-    <section id="panel-qr" class="tool-card">
-      <div class="card-header-bar">
-        <div class="card-icon-box qr">📱</div>
-        <div>
-          <h2 class="card-title" data-i18n="qrTitle">QR Code 產生器</h2>
-          <p class="card-desc" data-i18n="qrSub">貼上連結 → 產生自帶 Logo 或中心文字的 QR Code</p>
-        </div>
-      </div>
-
-      <div style="max-width: 520px; margin: 0 auto;">
-        <div class="field">
-          <label data-i18n="qrLabelUrl">網址</label>
-          <input type="text" id="url" placeholder="https://example.com" data-i18n="qrPlaceholderUrl" />
-          <div class="err-text" id="urlErr" data-i18n="qrErrUrl">請輸入網址</div>
-        </div>
-
-        <div class="field">
-          <label data-i18n="qrLabelCenter">中心圖案</label>
-          <div class="mode-row">
-            <label class="mode-opt"><input type="radio" name="mode" value="none" checked /> <span data-i18n="qrOptNone">無</span></label>
-            <label class="mode-opt"><input type="radio" name="mode" value="logo" /> <span data-i18n="qrOptLogo">Logo 圖片</span></label>
-            <label class="mode-opt"><input type="radio" name="mode" value="text" /> <span data-i18n="qrOptText">文字</span></label>
-          </div>
-        </div>
-
-        <div class="field" id="logoField" style="display:none;">
-          <label data-i18n="qrLabelLogo">Logo（建議正方形圖片）</label>
-          <div class="logo-row">
-            <img id="logoThumb" class="logo-thumb" alt="logo" />
-            <label class="file-btn" for="logoInput" data-i18n="qrBtnSelectImg">選擇圖片</label>
-            <input type="file" id="logoInput" accept="image/*" />
-            <button class="clear-logo" id="clearLogo" data-i18n="qrBtnClearLogo">清除已存 Logo</button>
-          </div>
-        </div>
-
-        <div class="field" id="textField" style="display:none;">
-          <label data-i18n="qrLabelText">中心文字（建議 4 個字以內）</label>
-          <input type="text" id="centerText" maxlength="8" placeholder="例如：掃我" data-i18n="qrPlaceholderText" />
-        </div>
-
-        <button class="go-btn" id="genBtn" data-i18n="qrBtnGenerate">產生 QR Code</button>
-
-        <div class="stage" id="stage">
-          <div id="qrbox"></div>
-          <div><a class="dl-btn" id="dlBtn" download="qrcode.png"><i data-lucide="download" style="width: 18px;"></i><span data-i18n="qrBtnDownload">下載 PNG</span></a></div>
-          <div class="hint-text" data-i18n="qrHintSaved">💡 Logo 會自動存起來,下次打開直接可用</div>
-        </div>
-      </div>
-    </section>
-
     <!-- Footer Collaboration Credit Bar -->
     <footer class="footer-bar">
-      <span data-i18n="collabFoot">Daphne Lin × Antigravity × Claude Code 協作開發</span>
+      <span data-i18n="collabFoot">Daphne Lin × Antigravity 協作開發</span>
     </footer>
 
   </main>
@@ -733,7 +547,6 @@
   <!-- Scripts -->
   <script src="js/i18n.js"></script>
   <script src="js/matisse-art.js"></script>
-  <script src="js/qr-generator.js"></script>
   <script src="js/image-converter.js"></script>
   <script src="js/pdf-compressor.js"></script>
   <script src="js/video-converter.js"></script>
